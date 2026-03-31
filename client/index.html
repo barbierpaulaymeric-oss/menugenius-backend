@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MenuGenius AI — Générateur de Descriptions de Menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --burgundy: #881337;
+      --burgundy-dark: #6b1030;
+      --burgundy-light: #a91d4e;
+      --cream: #fef3c7;
+      --cream-dark: #fde68a;
+      --cream-light: #fffbeb;
+      --gold: #b8860b;
+      --gold-light: #d4a849;
+      --text-dark: #1c1917;
+      --text-muted: #57534e;
+      --white: #ffffff;
+      --shadow: 0 4px 24px rgba(136, 19, 55, 0.08);
+      --shadow-lg: 0 8px 40px rgba(136, 19, 55, 0.12);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--cream-light);
+      color: var(--text-dark);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* --- Header --- */
+    header {
+      background: linear-gradient(135deg, var(--burgundy) 0%, var(--burgundy-dark) 100%);
+      color: var(--cream);
+      text-align: center;
+      padding: 3rem 1.5rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.8rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      position: relative;
+    }
+
+    header h1 span { color: var(--gold-light); }
+
+    header p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      font-weight: 300;
+      position: relative;
+    }
+
+    /* --- Main Layout --- */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    /* --- Form Card --- */
+    .card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 2.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 2rem;
+      border: 1px solid rgba(136, 19, 55, 0.06);
+    }
+
+    .card h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: var(--burgundy);
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--cream);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .form-group { display: flex; flex-direction: column; }
+    .form-group.full-width { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.4rem;
+    }
+
+    input, select, textarea {
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      padding: 0.75rem 1rem;
+      border: 1.5px solid #e7e5e4;
+      border-radius: 10px;
+      background: var(--cream-light);
+      color: var(--text-dark);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--burgundy);
+      box-shadow: 0 0 0 3px rgba(136, 19, 55, 0.1);
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* --- Allergens Checkboxes --- */
+    .allergens-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .allergen-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      background: var(--cream-light);
+      border: 1.5px solid #e7e5e4;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.9rem;
+    }
+
+    .allergen-item:hover { border-color: var(--burgundy-light); background: var(--cream); }
+
+    .allergen-item input[type="checkbox"] {
+      accent-color: var(--burgundy);
+      width: 16px;
+      height: 16px;
+    }
+
+    /* --- Submit Button --- */
+    .btn-generate {
+      display: block;
+      width: 100%;
+      margin-top: 1.5rem;
+      padding: 1rem 2rem;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--cream);
+      background: linear-gradient(135deg, var(--burgundy) 0%, var(--burgundy-light) 100%);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 16px rgba(136, 19, 55, 0.25);
+    }
+
+    .btn-generate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(136, 19, 55, 0.35);
+    }
+
+    .btn-generate:active { transform: translateY(0); }
+
+    .btn-generate:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* --- Loading --- */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    .loading.active { display: block; }
+
+    .spinner {
+      width: 48px; height: 48px;
+      border: 4px solid var(--cream-dark);
+      border-top-color: var(--burgundy);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading p {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    /* --- Results --- */
+    #results { display: none; }
+    #results.active { display: block; }
+
+    .result-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.25rem;
+      border: 1px solid rgba(136, 19, 55, 0.06);
+      position: relative;
+    }
+
+    .result-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      color: var(--burgundy);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .result-card h3 .icon { font-size: 1.3rem; }
+
+    .result-card p, .result-card .content {
+      color: var(--text-dark);
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+
+    .btn-copy {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: var(--cream);
+      border: 1.5px solid #e7e5e4;
+      border-radius: 8px;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-copy:hover { border-color: var(--burgundy); color: var(--burgundy); }
+    .btn-copy.copied { background: var(--burgundy); color: var(--cream); border-color: var(--burgundy); }
+
+    .tags-container { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+
+    .tag {
+      display: inline-block;
+      padding: 0.3rem 0.85rem;
+      background: var(--cream);
+      color: var(--burgundy);
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      border: 1px solid var(--cream-dark);
+    }
+
+    .remaining-badge {
+      text-align: center;
+      padding: 0.75rem;
+      background: var(--cream);
+      border-radius: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 1rem;
+    }
+
+    .remaining-badge strong { color: var(--burgundy); }
+
+    /* --- Error --- */
+    .error-msg {
+      display: none;
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #991b1b;
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    .error-msg.active { display: block; }
+
+    /* --- Footer --- */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    footer a { color: var(--burgundy); text-decoration: none; }
+
+    /* --- Responsive --- */
+    @media (max-width: 640px) {
+      header h1 { font-size: 2rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .card { padding: 1.5rem; }
+      .allergens-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🍽️ Menu<span>Genius</span> AI</h1>
+    <p>Générez des descriptions de menu irrésistibles grâce à l'intelligence artificielle</p>
+  </header>
+
+  <main class="container">
+    <div class="error-msg" id="errorMsg"></div>
+
+    <div class="card">
+      <h2>✨ Décrivez votre plat</h2>
+      <form id="menuForm">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="chef@restaurant.fr" required>
+          </div>
+
+          <div class="form-group">
+            <label for="dishName">Nom du plat *</label>
+            <input type="text" id="dishName" placeholder="Filet de bar rôti aux agrumes" required>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="ingredients">Ingrédients principaux</label>
+            <textarea id="ingredients" placeholder="Bar de ligne, orange sanguine, fenouil, beurre noisette, câpres..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="cuisineType">Type de cuisine</label>
+            <select id="cuisineType">
+              <option value="française">Française</option>
+              <option value="italienne">Italienne</option>
+              <option value="japonaise">Japonaise</option>
+              <option value="méditerranéenne">Méditerranéenne</option>
+              <option value="mexicaine">Mexicaine</option>
+              <option value="indienne">Indienne</option>
+              <option value="thaïlandaise">Thaïlandaise</option>
+              <option value="fusion">Fusion</option>
+              <option value="autre">Autre</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="restaurantStyle">Style du restaurant</label>
+            <select id="restaurantStyle">
+              <option value="bistro">Bistro</option>
+              <option value="gastronomique">Gastronomique</option>
+              <option value="street food">Street Food</option>
+              <option value="brasserie">Brasserie</option>
+              <option value="café">Café</option>
+              <option value="traiteur">Traiteur</option>
+            </select>
+          </div>
+
+          <div class="form-group full-width">
+            <label>Allergènes</label>
+            <div class="allergens-grid">
+              <label class="allergen-item"><input type="checkbox" name="allergen" value="gluten"> 🌾 Gluten</label>
+              <label class="allergen-item"><input type="checkbox" name="allergen" value="crustacés"> 🦐 Crustacés</label>
+              <label class="allergen-item"><input type="checkbox" name="allergen" value="œufs"> 🥚 Œufs</label>
+              <label class="allergen-item"><input type="checkbox" name="allergen" value="poisson"> 🐟 Poisson</label>
+              <label class="allergen-item"><input type="checkbox" name="allergen" value="arachides"> 🥜 Arachides</label>
+              <label class="allergen-item"><input type="checkbox" name="allergen" value="soja"> 🫘 Soja</label>
+              <label class="allergen-item"><input type="checkbox" name="allergen" value="lait"> 🥛 Lait</label>
+              <label class="allergen-item"><input type="checkbox" name="allergen" value="fruits à coque"> 🌰 Fruits à coque</label>
+              <label class="allergen-item"><input type="checkbox" name="allergen" value="céleri"> 🥬 Céleri</label>
+              <label class="allergen-item"><input type="checkbox" name="allergen" value="moutarde"> 🟡 Moutarde</label>
+              <label class="allergen-item"><input type="checkbox" name="allergen" value="sésame"> ⚪ Sésame</label>
+              <label class="allergen-item"><input type="checkbox" name="allergen" value="sulfites"> 🍷 Sulfites</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="price">Prix (€)</label>
+            <input type="text" id="price" placeholder="28€">
+          </div>
+
+        </div>
+
+        <button type="submit" class="btn-generate" id="submitBtn">
+          🪄 Générer la description
+        </button>
+      </form>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Notre sommelier IA rédige votre description...</p>
+    </div>
+
+    <div id="results">
+      <!-- Filled dynamically -->
+    </div>
+  </main>
+
+  <footer>
+    <p>MenuGenius AI &mdash; Propulsé par Gemini | <a href="#">Conditions</a> · <a href="#">Contact</a></p>
+  </footer>
+
+  <script>
+    const form = document.getElementById('menuForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const loading = document.getElementById('loading');
+    const resultsDiv = document.getElementById('results');
+    const errorMsg = document.getElementById('errorMsg');
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.classList.add('active');
+      setTimeout(() => errorMsg.classList.remove('active'), 8000);
+    }
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = '✓ Copié';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'Copier';
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+
+    function renderResults(data, remaining) {
+      const d = data;
+      resultsDiv.innerHTML = `
+        <div class="card">
+          <h2>🍽️ ${d.dishName}</h2>
+        </div>
+
+        <div class="result-card">
+          <button class="btn-copy" onclick="copyText(this.parentElement.querySelector('.content').textContent, this)">Copier</button>
+          <h3><span class="icon">📋</span> Description courte (menu)</h3>
+          <p class="content">${d.shortDescription}</p>
+        </div>
+
+        <div class="result-card">
+          <button class="btn-copy" onclick="copyText(this.parentElement.querySelector('.content').textContent, this)">Copier</button>
+          <h3><span class="icon">📝</span> Description longue (site web)</h3>
+          <p class="content">${d.longDescription}</p>
+        </div>
+
+        <div class="result-card">
+          <button class="btn-copy" onclick="copyText(this.parentElement.querySelector('.content').textContent, this)">Copier</button>
+          <h3><span class="icon">🍷</span> Accord mets & vins</h3>
+          <p class="content">${d.winePairing}</p>
+        </div>
+
+        <div class="result-card">
+          <button class="btn-copy" onclick="copyText(this.parentElement.querySelector('.content').textContent, this)">Copier</button>
+          <h3><span class="icon">🇬🇧</span> Short Description (English)</h3>
+          <p class="content">${d.englishVersion?.shortDescription || 'N/A'}</p>
+        </div>
+
+        <div class="result-card">
+          <button class="btn-copy" onclick="copyText(this.parentElement.querySelector('.content').textContent, this)">Copier</button>
+          <h3><span class="icon">🇬🇧</span> Long Description (English)</h3>
+          <p class="content">${d.englishVersion?.longDescription || 'N/A'}</p>
+        </div>
+
+        <div class="result-card">
+          <h3><span class="icon">🏷️</span> Tags</h3>
+          <div class="tags-container">
+            ${(d.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}
+          </div>
+        </div>
+
+        <div class="remaining-badge">
+          <strong>${remaining}</strong> génération(s) restante(s) ce mois-ci (5 gratuites/mois)
+        </div>
+      `;
+      resultsDiv.classList.add('active');
+      resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorMsg.classList.remove('active');
+      resultsDiv.classList.remove('active');
+
+      const allergens = [...document.querySelectorAll('input[name="allergen"]:checked')].map(c => c.value);
+
+      const body = {
+        email: document.getElementById('email').value.trim(),
+        dishName: document.getElementById('dishName').value.trim(),
+        ingredients: document.getElementById('ingredients').value.trim(),
+        cuisineType: document.getElementById('cuisineType').value,
+        restaurantStyle: document.getElementById('restaurantStyle').value,
+        allergens,
+        price: document.getElementById('price').value.trim(),
+      };
+
+      if (!body.email || !body.dishName) {
+        showError('Veuillez renseigner votre email et le nom du plat.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '⏳ Génération en cours...';
+      loading.classList.add('active');
+
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+
+        const json = await res.json();
+
+        if (!res.ok) {
+          throw new Error(json.error || 'Erreur serveur');
+        }
+
+        renderResults(json.data, json.remaining);
+      } catch (err) {
+        showError(err.message || 'Une erreur est survenue. Veuillez réessayer.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '🪄 Générer la description';
+        loading.classList.remove('active');
+      }
+    });
+  </script>
+</body>
+</html>
