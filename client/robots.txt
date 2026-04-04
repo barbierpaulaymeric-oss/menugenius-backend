@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://menugenius-backend.onrender.com/sitemap.xml
